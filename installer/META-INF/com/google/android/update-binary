@@ -23,7 +23,7 @@ mkdir -p "$MODS" "$STACK/apks" 2>/dev/null
 [ -w "$ADB" ] || fail "/data not decrypted/mounted. Decrypt /data in PBRP first. / فك تشفير data الأول"
 rm -rf "$TMPD"; mkdir -p "$TMPD" || fail "temp dir"
 cd "$TMPD" || fail "cd temp"
-unzip -qo "$ZIPFILE" 'modules/*' 'apks/*' 'osama-stack/*' 'disabled.txt' 'versions.json' || fail "payload extraction (corrupt zip?)"
+unzip -qo "$ZIPFILE" 'modules/*' 'apks/*' 'alternatives/*' 'osama-stack/*' 'disabled.txt' 'versions.json' || fail "payload extraction (corrupt zip?)"
 mkdir -p "$BACKUP"
 # SUSFS check for BRENE: needs SUSFS + SUS_MOUNT in running kernel config
 SUSFS_OK=0
@@ -65,10 +65,10 @@ for z in modules/*.zip; do
     rm -f "$MODS/$ID/disable"; ui_print "- $ID installed enabled"
   fi
 done
-# competing Zygisk implementations: back up, never co-exist with NyaZygisk
-for other in zygisknext rezygisk; do
-  if [ -d "$MODS/$other" ]; then mv "$MODS/$other" "$BACKUP/$other"; ui_print "- competing Zygisk $other moved to backup"; fi
-done
+# ZygiskNext alternative: same module id as NyaZygisk, stored not installed.
+mkdir -p "$STACK/alternatives"
+cp -a alternatives/*.zip "$STACK/alternatives"/ 2>/dev/null && ui_print "- ZygiskNext zip stored in osama-stack/alternatives (flash it to switch Zygisk)"
+if [ -d "$MODS/rezygisk" ]; then mv "$MODS/rezygisk" "$BACKUP/rezygisk"; ui_print "- competing Zygisk rezygisk moved to backup"; fi
 cp -a apks/*.apk "$STACK/apks"/ 2>/dev/null
 mkdir -p "$MODS/osama-stack"; cp -a osama-stack/. "$MODS/osama-stack"/
 cp versions.json "$STACK/versions.json" 2>/dev/null

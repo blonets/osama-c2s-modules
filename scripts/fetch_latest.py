@@ -60,7 +60,7 @@ def fetch(entry):
     (DL / asset).write_bytes(data)
     sha = hashlib.sha256(data).hexdigest()
     print(f"  {entry['name']}: {tag} {asset} id={mid} sha256={sha[:12]}.. {len(data)}B")
-    return {**{k: entry.get(k) for k in ("name", "kind", "order", "default_enabled", "requires_susfs")},
+    return {**{k: entry.get(k) for k in ("name", "kind", "order", "default_enabled", "requires_susfs", "alternative")},
             "repo": repo, "tag": tag, "asset": asset, "url": url, "sha256": sha,
             "size": len(data), "module_id": mid or entry.get("id")}
 
@@ -70,12 +70,12 @@ def main():
     for e in manifest["modules"] + manifest["apks"]:
         print(f"- {e['name']} ({e['repo']})")
         out.append(fetch(e))
-    ids = [x["module_id"] for x in out if x["kind"] == "module"]
+    ids = [x["module_id"] for x in out if x["kind"] == "module" and not x.get("alternative")]
     if len(ids) != len(set(ids)):
         raise SystemExit(f"duplicate module ids: {ids}")
-    zygisk = [i for i in ids if i in ("zygisksu", "zygisknext", "rezygisk")]
-    if len(zygisk) > 1:
-        raise SystemExit(f"more than one Zygisk implementation: {zygisk}")
+    zygisk_on = [x["module_id"] for x in out if x["module_id"] in ("zygisksu", "zygisknext", "rezygisk") and x.get("default_enabled")]
+    if len(zygisk_on) > 1:
+        raise SystemExit(f"more than one Zygisk ENABLED by default: {zygisk_on}")
     DIST.mkdir(exist_ok=True)
     (DIST / "versions.json").write_text(json.dumps(out, indent=2) + "\n")
     print(f"OK: {len(out)} packages -> dist/versions.json")

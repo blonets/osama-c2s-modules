@@ -1,1 +1,230 @@
-{"apks":[{"asset_regex":"^shizuku-.*-release\\.apk$","kind":"apk","name":"Shizuku","pinned":{"asset":"shizuku-v13.6.0.r1086.2650830c-release.apk","tag":"v13.6.0"},"repo":"RikkaApps/Shizuku"},{"asset_regex":"^bunnylock-.*\\.apk$","kind":"apk","name":"BunnyLock","pinned":{"asset":"bunnylock-2.2.2.apk","tag":"v2.2.2"},"repo":"btsearch/bunnylock"},{"asset_regex":"^afwall_.*_free\\.apk$","kind":"apk","name":"AFWall+","pinned":{"asset":"afwall_510_free.apk","tag":"v5.1.0"},"repo":"ukanth/afwall"},{"asset_regex":"^AdAway-.*\\.apk$","kind":"apk","name":"AdAway","pinned":{"asset":"AdAway-6.1.4-20241027.apk","tag":"v6.1.4"},"repo":"AdAway/AdAway"}],"device":"Samsung Galaxy Note20 Ultra 5G (c2s, SM-N986B), KernelSU-Next + SUSFS","modules":[{"asset_regex":"^Hybrid-Mount-.*\\.zip$","default_enabled":true,"id":"hybrid_mount","kind":"module","name":"Hybrid Mount","note":"Metamodule, required by KernelSU-Next 3.0+ for module mounting. Config preserved on upgrade.","order":0,"pinned":{"asset":"Hybrid-Mount-6.2.6-2168.zip","tag":"v6.2.6"},"repo":"Hybrid-Mount/meta-hybrid_mount"},{"asset_regex":"^NyaZygisk-.*-release\\.zip$","default_enabled":true,"id":"zygisksu","kind":"module","name":"NyaZygisk","note":"The ONE Zygisk implementation. Alternatives (do not co-install): NeoZygisk JingMatrix/NeoZygisk, ZygiskNext (closed source).","order":1,"pinned":{"asset":"NyaZygisk-v2.7-439-release.zip","tag":"v2.7"},"repo":"HSSkyBoy/NyaZygisk"},{"asset_regex":"^PlayIntegrityFork-.*\\.zip$","default_enabled":true,"id":"playintegrityfix","kind":"module","name":"PlayIntegrityFork","note":"Fingerprint/props spoofing. Do not also run PIF Inject.","order":2,"pinned":{"asset":"PlayIntegrityFork-v19.zip","tag":"v19"},"repo":"osm0sis/PlayIntegrityFork"},{"asset_regex":"^Tricky-Store-OSS-.*-Release\\.zip$","default_enabled":true,"id":"tricky_store","kind":"module","name":"TrickyStoreOSS","note":"Keystore attestation spoofing, open source. Original closed TrickyStore: 5ec1cff/TrickyStore (alternative only).","order":3,"pinned":{"asset":"Tricky-Store-OSS-v3.1.0-172-41383f5-Release.zip","tag":"v3.1.0"},"repo":"beakthoven/TrickyStoreOSS"},{"asset_regex":"^TrickyAddonModule-.*\\.zip$","default_enabled":true,"id":"tricky_addon","kind":"module","name":"Tricky Addon (Update Target List)","note":"Maintains TrickyStore target list. Verify module id at build time.","order":4,"pinned":{"asset":"TrickyAddonModule-v4.4.zip","tag":"v4.4"},"repo":"KOWX712/Tricky-Addon-Update-Target-List"},{"asset_regex":"^HMA-OSS-ZYGISK-.*-release\\.zip$","default_enabled":true,"id":"hma_oss_zygisk","kind":"module","name":"HMA-OSS","note":"Hide My Applist, Zygisk build, no LSPosed needed.","order":5,"pinned":{"asset":"HMA-OSS-ZYGISK-oss-179-release.zip","tag":"oss-179"},"repo":"frknkrc44/HMA-OSS"},{"asset_regex":"^BRENE-.*\\.zip$","default_enabled":false,"id":"brene","kind":"module","name":"BRENE","note":"SUSFS hiding frontend. DISABLED unless kernel has SUSFS+SUS_MOUNT active. Supports SUSFS 2.2-2.5.","order":6,"pinned":{"asset":"BRENE-v0.0.78.zip","tag":"v0.0.78"},"repo":"rrr333nnn333/BRENE","requires_susfs":true},{"asset_regex":"^specter-.*\\.zip$","default_enabled":false,"id":"specter","kind":"module","name":"Specter","note":"Integrity/hiding orchestrator: keybox fetch+revocation check, target sync. Enable LAST, manually, then open its WebUI once. No keybox stored in repo.","order":7,"pinned":{"asset":"specter-v2.0.0.zip","tag":"v2.0.0"},"repo":"dpejoh/specter"},{"asset_regex":"^Vector-.*-Release\\.zip$","default_enabled":false,"id":"zygisk_lsposed","kind":"module","name":"Vector (LSPosed fork)","note":"Optional LSPosed. Ships DISABLED; only if a module needs LSPosed. Verify module id at build time.","order":8,"pinned":{"asset":"Vector-v2.2-3080-Release.zip","tag":"v2.2"},"repo":"JingMatrix/Vector"},{"asset_regex":"^TEESimulator-.*-Release\\.zip$","default_enabled":false,"id":"teesimulator","kind":"module","name":"TEESimulator","note":"ALTERNATIVE attestation spoofer. Ships DISABLED; never enable together with TrickyStoreOSS. Verify module id at build time.","order":9,"pinned":{"asset":"TEESimulator-v4.0-34-Release.zip","tag":"v4.0"},"repo":"JingMatrix/TEESimulator"},{"asset_regex":"^Volte-Wifi-Calling-Enabler\\.zip$","default_enabled":true,"id":"VolteWifiCallingEnabler","kind":"module","name":"VolteWifiCallingEnabler","note":"VoLTE/VoWiFi props enabler. Verify module id at build time.","order":10,"pinned":{"asset":"Volte-Wifi-Calling-Enabler.zip","tag":"v1.1.2"},"repo":"symbuzzer/Volte-Wifi-Calling-Enabler"}],"not_included":["Samsung Band Selection: Play Store only, no official APK release.","ZygiskNext: closed source, alternative Zygisk only; NyaZygisk is default.","Keyboxes: never stored in repo; fetched on-device by Specter/Tricky at runtime."],"pack":"Osama-c2s-modules","rules":["ONE Zygisk only: NyaZygisk is the default. ZygiskNext/NeoZygisk/ReZygisk are alternatives, never alongside it.","ONE attestation spoofer active: TrickyStoreOSS default; TEESimulator ships DISABLED as alternative.","BRENE ships DISABLED; installer enables it only if kernel config shows SUSFS + SUS_MOUNT, otherwise it stays disabled with a warning.","Specter and Vector ship DISABLED (orchestrator / LSPosed fork): enable manually, one at a time, reboot between each.","No keybox secrets in this repo. Specter/Tricky fetch keyboxes on-device at runtime.","Official GitHub releases only. No mirrors."]}
+{
+  "apks": [
+    {
+      "asset_regex": "^shizuku-.*-release\\.apk$",
+      "kind": "apk",
+      "name": "Shizuku",
+      "pinned": {
+        "asset": "shizuku-v13.6.0.r1086.2650830c-release.apk",
+        "tag": "v13.6.0"
+      },
+      "repo": "RikkaApps/Shizuku"
+    },
+    {
+      "asset_regex": "^bunnylock-.*\\.apk$",
+      "kind": "apk",
+      "name": "BunnyLock",
+      "pinned": {
+        "asset": "bunnylock-2.2.2.apk",
+        "tag": "v2.2.2"
+      },
+      "repo": "btsearch/bunnylock"
+    },
+    {
+      "asset_regex": "^afwall_.*_free\\.apk$",
+      "kind": "apk",
+      "name": "AFWall+",
+      "pinned": {
+        "asset": "afwall_510_free.apk",
+        "tag": "v5.1.0"
+      },
+      "repo": "ukanth/afwall"
+    },
+    {
+      "asset_regex": "^AdAway-.*\\.apk$",
+      "kind": "apk",
+      "name": "AdAway",
+      "pinned": {
+        "asset": "AdAway-6.1.4-20241027.apk",
+        "tag": "v6.1.4"
+      },
+      "repo": "AdAway/AdAway"
+    }
+  ],
+  "device": "Samsung Galaxy Note20 Ultra 5G (c2s, SM-N986B), KernelSU-Next + SUSFS",
+  "modules": [
+    {
+      "asset_regex": "^Hybrid-Mount-.*\\.zip$",
+      "default_enabled": true,
+      "id": "hybrid_mount",
+      "kind": "module",
+      "name": "Hybrid Mount",
+      "note": "Metamodule, required by KernelSU-Next 3.0+ for module mounting. Config preserved on upgrade.",
+      "order": 0,
+      "pinned": {
+        "asset": "Hybrid-Mount-6.2.6-2168.zip",
+        "tag": "v6.2.6"
+      },
+      "repo": "Hybrid-Mount/meta-hybrid_mount"
+    },
+    {
+      "asset_regex": "^NyaZygisk-.*-release\\.zip$",
+      "default_enabled": true,
+      "id": "zygisksu",
+      "kind": "module",
+      "name": "NyaZygisk",
+      "note": "Default Zygisk, enabled. ZygiskNext included DISABLED as alternative; never enable both.",
+      "order": 1,
+      "pinned": {
+        "asset": "NyaZygisk-v2.7-439-release.zip",
+        "tag": "v2.7"
+      },
+      "repo": "HSSkyBoy/NyaZygisk"
+    },
+    {
+      "asset_regex": "^PlayIntegrityFork-.*\\.zip$",
+      "default_enabled": true,
+      "id": "playintegrityfix",
+      "kind": "module",
+      "name": "PlayIntegrityFork",
+      "note": "Fingerprint/props spoofing. Do not also run PIF Inject.",
+      "order": 2,
+      "pinned": {
+        "asset": "PlayIntegrityFork-v19.zip",
+        "tag": "v19"
+      },
+      "repo": "osm0sis/PlayIntegrityFork"
+    },
+    {
+      "asset_regex": "^Tricky-Store-OSS-.*-Release\\.zip$",
+      "default_enabled": true,
+      "id": "tricky_store",
+      "kind": "module",
+      "name": "TrickyStoreOSS",
+      "note": "Keystore attestation spoofing, open source. Original closed TrickyStore: 5ec1cff/TrickyStore (alternative only).",
+      "order": 3,
+      "pinned": {
+        "asset": "Tricky-Store-OSS-v3.1.0-172-41383f5-Release.zip",
+        "tag": "v3.1.0"
+      },
+      "repo": "beakthoven/TrickyStoreOSS"
+    },
+    {
+      "asset_regex": "^TrickyAddonModule-.*\\.zip$",
+      "default_enabled": true,
+      "id": "tricky_addon",
+      "kind": "module",
+      "name": "Tricky Addon (Update Target List)",
+      "note": "Maintains TrickyStore target list. Verify module id at build time.",
+      "order": 4,
+      "pinned": {
+        "asset": "TrickyAddonModule-v4.4.zip",
+        "tag": "v4.4"
+      },
+      "repo": "KOWX712/Tricky-Addon-Update-Target-List"
+    },
+    {
+      "asset_regex": "^HMA-OSS-ZYGISK-.*-release\\.zip$",
+      "default_enabled": true,
+      "id": "hma_oss_zygisk",
+      "kind": "module",
+      "name": "HMA-OSS",
+      "note": "Hide My Applist, Zygisk build, no LSPosed needed.",
+      "order": 5,
+      "pinned": {
+        "asset": "HMA-OSS-ZYGISK-oss-179-release.zip",
+        "tag": "oss-179"
+      },
+      "repo": "frknkrc44/HMA-OSS"
+    },
+    {
+      "asset_regex": "^BRENE-.*\\.zip$",
+      "default_enabled": false,
+      "id": "brene",
+      "kind": "module",
+      "name": "BRENE",
+      "note": "SUSFS hiding frontend. DISABLED unless kernel has SUSFS+SUS_MOUNT active. Supports SUSFS 2.2-2.5.",
+      "order": 6,
+      "pinned": {
+        "asset": "BRENE-v0.0.78.zip",
+        "tag": "v0.0.78"
+      },
+      "repo": "rrr333nnn333/BRENE",
+      "requires_susfs": true
+    },
+    {
+      "asset_regex": "^specter-.*\\.zip$",
+      "default_enabled": false,
+      "id": "specter",
+      "kind": "module",
+      "name": "Specter",
+      "note": "Integrity/hiding orchestrator: keybox fetch+revocation check, target sync. Enable LAST, manually, then open its WebUI once. No keybox stored in repo.",
+      "order": 7,
+      "pinned": {
+        "asset": "specter-v2.0.0.zip",
+        "tag": "v2.0.0"
+      },
+      "repo": "dpejoh/specter"
+    },
+    {
+      "asset_regex": "^Vector-.*-Release\\.zip$",
+      "default_enabled": false,
+      "id": "zygisk_lsposed",
+      "kind": "module",
+      "name": "Vector (LSPosed fork)",
+      "note": "Optional LSPosed. Ships DISABLED; only if a module needs LSPosed. Verify module id at build time.",
+      "order": 8,
+      "pinned": {
+        "asset": "Vector-v2.2-3080-Release.zip",
+        "tag": "v2.2"
+      },
+      "repo": "JingMatrix/Vector"
+    },
+    {
+      "asset_regex": "^TEESimulator-.*-Release\\.zip$",
+      "default_enabled": false,
+      "id": "teesimulator",
+      "kind": "module",
+      "name": "TEESimulator",
+      "note": "ALTERNATIVE attestation spoofer. Ships DISABLED; never enable together with TrickyStoreOSS. Verify module id at build time.",
+      "order": 9,
+      "pinned": {
+        "asset": "TEESimulator-v4.0-34-Release.zip",
+        "tag": "v4.0"
+      },
+      "repo": "JingMatrix/TEESimulator"
+    },
+    {
+      "asset_regex": "^Volte-Wifi-Calling-Enabler\\.zip$",
+      "default_enabled": true,
+      "id": "VolteWifiCallingEnabler",
+      "kind": "module",
+      "name": "VolteWifiCallingEnabler",
+      "note": "VoLTE/VoWiFi props enabler. Verify module id at build time.",
+      "order": 10,
+      "pinned": {
+        "asset": "Volte-Wifi-Calling-Enabler.zip",
+        "tag": "v1.1.2"
+      },
+      "repo": "symbuzzer/Volte-Wifi-Calling-Enabler"
+    },
+    {
+      "asset_regex": "^Zygisk-Next-.*-release\\.zip$",
+      "default_enabled": false,
+      "id": "zygisksu",
+      "kind": "module",
+      "name": "ZygiskNext",
+      "note": "Alternative Zygisk (closed source, widely used). SAME module id as NyaZygisk, cannot co-install: pack stores its zip in /data/adb/osama-stack/alternatives/; to switch, flash that zip from KernelSU manager/recovery (replaces NyaZygisk), reboot.",
+      "order": 11,
+      "pinned": {
+        "asset": "Zygisk-Next-1.5.3-880-22a1bf5-release.zip",
+        "tag": "v1.5.3"
+      },
+      "repo": "Dr-TSNG/ZygiskNext",
+      "alternative": true
+    }
+  ],
+  "not_included": [
+    "Samsung Band Selection: Play Store only, no official APK release.",
+    "Keyboxes: never stored in repo; fetched on-device by Specter/Tricky at runtime."
+  ],
+  "pack": "Osama-c2s-modules",
+  "rules": [
+    "ONE Zygisk only: NyaZygisk installed+enabled by default; ZygiskNext zip stored as alternative (same module id, cannot co-exist). Switch by flashing the stored zip.",
+    "ONE attestation spoofer active: TrickyStoreOSS default; TEESimulator ships DISABLED as alternative.",
+    "BRENE ships DISABLED; installer enables it only if kernel config shows SUSFS + SUS_MOUNT, otherwise it stays disabled with a warning.",
+    "Specter and Vector ship DISABLED (orchestrator / LSPosed fork): enable manually, one at a time, reboot between each.",
+    "No keybox secrets in this repo. Specter/Tricky fetch keyboxes on-device at runtime.",
+    "Official GitHub releases only. No mirrors."
+  ]
+}

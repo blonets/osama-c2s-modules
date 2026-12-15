@@ -13,7 +13,8 @@ version, a new pack is built and published automatically.
 | Module | Role | Default |
 |---|---|---|
 | Hybrid Mount | Metamodule (required by KSUN 3.0+) | enabled |
-| NyaZygisk | The ONE Zygisk | enabled |
+| NyaZygisk | Default Zygisk | enabled |
+| ZygiskNext | Alternative Zygisk (same id) | stored zip, not installed |
 | PlayIntegrityFork | Fingerprint/props spoofing | enabled |
 | TrickyStoreOSS | Keystore attestation spoofing | enabled |
 | Tricky Addon | TrickyStore target-list updater | enabled |
@@ -35,7 +36,7 @@ version, a new pack is built and published automatically.
 ## Safety rules / قواعد الأمان
 
 - Replaced modules are **backed up** under `/data/adb/osama-stack/backup-<date>/`, never deleted.
-- Competing Zygisk implementations are moved to backup. Only NyaZygisk stays.
+- ZygiskNext shares NyaZygisk's module id, so it cannot co-install: its zip is stored in /data/adb/osama-stack/alternatives/. To switch, flash that zip (replaces NyaZygisk) and reboot.
 - BRENE stays disabled if the kernel lacks SUSFS+SUS_MOUNT (installer checks `/proc/config.gz`).
   This is the lesson from the 2026-12-14 bootloop: never enable everything blindly.
 - **No keybox secrets in this repo.** Specter/Tricky fetch keyboxes on-device at runtime.
