@@ -1,0 +1,80 @@
+#!/sbin/sh
+# Osama c2s modules pack installer — flash in PBRP with /data decrypted.
+# Safe defaults: BRENE/Specter/Vector/TEESimulator install DISABLED.
+# Idempotent; replaced modules are backed up, never hard-deleted.
+OUTFD=$2; ZIPFILE=$3
+[ -n "$ZIPFILE" ] || ZIPFILE=$1
+ADB=/data/adb; MODS=$ADB/modules; STACK=$ADB/osama-stack
+TMPD=/tmp/osama-modules-install
+STAMP=$(date +%Y%m%d-%H%M%S 2>/dev/null || echo manual)
+BACKUP=$STACK/backup-$STAMP
+ui_print() {
+  if [ -n "$OUTFD" ] && [ -e "/proc/self/fd/$OUTFD" ]; then
+    echo "ui_print $1" > "/proc/self/fd/$OUTFD"; echo "ui_print" > "/proc/self/fd/$OUTFD"
+  else echo "$1"; fi
+}
+fail() { ui_print "! $1"; ui_print "! Aborted. / تم الإلغاء"; exit 1; }
+ui_print "=============================================="
+ui_print " Osama c2s Modules Pack"
+ui_print " حزمة موديولات أسامة — تركيب آمن من الريكفري"
+ui_print "=============================================="
+grep -q " /data " /proc/mounts 2>/dev/null || mount /data 2>/dev/null || mount /dev/block/by-name/userdata /data 2>/dev/null
+mkdir -p "$MODS" "$STACK/apks" 2>/dev/null
+[ -w "$ADB" ] || fail "/data not decrypted/mounted. Decrypt /data in PBRP first. / فك تشفير data الأول"
+rm -rf "$TMPD"; mkdir -p "$TMPD" || fail "temp dir"
+cd "$TMPD" || fail "cd temp"
+unzip -qo "$ZIPFILE" 'modules/*' 'apks/*' 'osama-stack/*' 'disabled.txt' 'versions.json' || fail "payload extraction (corrupt zip?)"
+mkdir -p "$BACKUP"
+# SUSFS check for BRENE: needs SUSFS + SUS_MOUNT in running kernel config
+SUSFS_OK=0
+if [ -r /proc/config.gz ]; then
+  if zcat /proc/config.gz 2>/dev/null | grep -q '^CONFIG_KSU_SUSFS=y' && \
+     zcat /proc/config.gz 2>/dev/null | grep -q '^CONFIG_KSU_SUSFS_SUS_MOUNT=y'; then SUSFS_OK=1; fi
+fi
+ui_print "- SUSFS+SUS_MOUNT in kernel: $SUSFS_OK (BRENE enabled only if 1)"
+for z in modules/*.zip; do
+  [ -e "$z" ] || continue
+  rm -rf x; mkdir x; unzip -qo "$z" -d x || fail "unzip $z"
+  PROP=$(find x -name module.prop | head -1)
+  ID=$(grep '^id=' "$PROP" 2>/dev/null | head -1 | cut -d= -f2 | tr -d '\r')
+  [ -n "$ID" ] || fail "no module id in $z"
+  # module.prop may be nested; flatten to its directory
+  SRC=$(dirname "$PROP")
+  if [ -d "$MODS/$ID" ]; then
+    ui_print "- backup existing $ID"
+    mv "$MODS/$ID" "$BACKUP/$ID" 2>/dev/null
+    # preserve Hybrid Mount config across upgrade
+    if [ "$ID" = "hybrid_mount" ]; then
+      for c in config.toml module_blacklist.toml; do
+        [ -f "$BACKUP/$ID/$c" ] && cp "$BACKUP/$ID/$c" "$SRC/$c" 2>/dev/null
+        [ -f "$ADB/hybrid-mount/$c" ] && cp "$ADB/hybrid-mount/$c" "$SRC/$c" 2>/dev/null
+      done
+    fi
+  fi
+  mkdir -p "$MODS/$ID"
+  cp -a "$SRC"/. "$MODS/$ID"/ || fail "install $ID"
+  rm -f "$MODS/$ID/remove"
+  # safe defaults
+  if grep -qx "$ID" disabled.txt 2>/dev/null; then
+    if [ "$ID" = "brene" ] && [ "$SUSFS_OK" = "1" ]; then
+      rm -f "$MODS/$ID/disable"; ui_print "- $ID installed ENABLED (SUSFS verified)"
+    else
+      touch "$MODS/$ID/disable"; ui_print "- $ID installed DISABLED (enable manually, one at a time)"
+    fi
+  else
+    rm -f "$MODS/$ID/disable"; ui_print "- $ID installed enabled"
+  fi
+done
+# competing Zygisk implementations: back up, never co-exist with NyaZygisk
+for other in zygisknext rezygisk; do
+  if [ -d "$MODS/$other" ]; then mv "$MODS/$other" "$BACKUP/$other"; ui_print "- competing Zygisk $other moved to backup"; fi
+done
+cp -a apks/*.apk "$STACK/apks"/ 2>/dev/null
+mkdir -p "$MODS/osama-stack"; cp -a osama-stack/. "$MODS/osama-stack"/
+cp versions.json "$STACK/versions.json" 2>/dev/null
+ui_print "=============================================="
+ui_print " Done. Reboot. APKs auto-install on first boot."
+ui_print " خلص. ريستارت، والتطبيقات هتتثبت أول إقلاع."
+ui_print " Backup of replaced modules: $BACKUP"
+ui_print "=============================================="
+exit 0

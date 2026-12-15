@@ -1,0 +1,6 @@
+id=osama-stack
+name=Osama Stack Helper
+version=v1.0
+versionCode=1
+author=Osama Abotammaa - blonets
+description=First-boot APK installer for Osama c2s modules pack (Shizuku, BunnyLock, AFWall+, AdAway).

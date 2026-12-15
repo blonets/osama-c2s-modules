@@ -1,0 +1,59 @@
+name: Build modules pack
+on:
+  schedule:
+    - cron: "17 3 * * *"   # daily: catch upstream releases
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: "Publish release even if versions unchanged"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths-ignore: ["README.md", "docs/**"]
+permissions:
+  contents: write
+concurrency:
+  group: build-pack
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Fetch latest upstream releases
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: python3 scripts/fetch_latest.py
+      - name: Build pack (gates inside)
+        run: python3 scripts/build_pack.py
+      - name: Installer syntax gate
+        run: sh -n installer/META-INF/com/google/android/update-binary && sh -n osama-stack/service.sh
+      - name: Decide release
+        id: rel
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          PACK=$(ls dist/Osama-c2s-modules-*.zip)
+          HASH=$(basename "$PACK" .zip | sed 's/.*-//')
+          TAG="pack-$HASH"
+          echo "pack=$PACK" >> "$GITHUB_OUTPUT"; echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if gh release view "$TAG" >/dev/null 2>&1 && [ "${{ inputs.force_release }}" != "true" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"; echo "Versions unchanged ($TAG exists), skipping release."
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with: { name: osama-c2s-modules-pack, path: "dist/*", retention-days: 30 }
+      - name: Publish release
+        if: steps.rel.outputs.publish == 'true'
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          gh release create "${{ steps.rel.outputs.tag }}" \
+            "${{ steps.rel.outputs.pack }}" dist/SHA256SUMS dist/versions.json \
+            --title "Osama c2s modules pack ${{ steps.rel.outputs.tag }}" \
+            --notes-file dist/RELEASE_NOTES.md
+      - name: Summary
+        run: cat dist/RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
